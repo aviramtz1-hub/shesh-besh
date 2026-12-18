@@ -3730,4 +3730,4 @@ render();
 if(!tryRestore())newGame();
 </script>
 
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script></body></html>
+<script>(function(){const ME='e25df362cfa6';if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}let pending=false;const idle=()=>{try{return !G||G.phase==='over'||G.phase==='setup'||(pips(G.state,0)===167&&pips(G.state,1)===167);}catch(e){return true;}};const go=()=>{if(idle())location.reload();else pending=true;};const check=()=>{if(location.protocol!=='https:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(v&&v.id&&v.id!==ME)go();}).catch(()=>{});};addEventListener('load',()=>setTimeout(check,3000));document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});setInterval(()=>{if(pending){if(idle())location.reload();}else check();},15*60*1000);setInterval(()=>{if(pending&&idle())location.reload();},5000);})();</script></body></html>
