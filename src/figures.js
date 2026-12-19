@@ -118,7 +118,7 @@ function avArm(sx,sy,S,u,m,anim){
   const A=AVC,e=S.e,h=S.h;
   const pts=`${sx},${sy} ${e[0]},${e[1]} ${h[0]},${h[1]}`;
   const k=.46,sl=`${sx},${sy} ${sx+(e[0]-sx)*k},${sy+(e[1]-sy)*k}`;
-  let g=`<polyline points="${pts}" fill="none" stroke="${A.SKO}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="url(#sk${u})" stroke-width="11.4" stroke-linecap="round" stroke-linejoin="round"/>${avHand(h[0],h[1],S.t,S.a,m)}<polyline points="${sl}" fill="none" stroke="${A.TEED}" stroke-width="22.5" stroke-linecap="round"/><polyline points="${sl}" fill="none" stroke="url(#te${u})" stroke-width="20" stroke-linecap="round"/>`;
+  let g=`<polyline points="${pts}" fill="none" stroke="${A.SKO}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="url(#sk${u})" stroke-width="11.4" stroke-linecap="round" stroke-linejoin="round"/>${avHand(h[0],h[1],S.t,S.a,m)}<polyline points="${sl}" fill="none" stroke="${KIT!=='tee'?'rgba(0,0,0,.25)':A.TEED}" stroke-width="22.5" stroke-linecap="round"/><polyline points="${sl}" fill="none" stroke="${KIT==='tee'?`url(#te${u})`:(KITS[KIT].stripes?`url(#ks${u})`:KITS[KIT].solid)}" stroke-width="20" stroke-linecap="round"/>${KIT!=='tee'&&KITS[KIT].band&&m===1?`<polyline points="${sx+(e[0]-sx)*.25},${sy+(e[1]-sy)*.25} ${sx+(e[0]-sx)*.38},${sy+(e[1]-sy)*.38}" stroke="#ffd23f" stroke-width="21" fill="none"/>`:''}`;
   if(anim==='wave')g+=`<animateTransform attributeName="transform" type="rotate" values="0 ${e[0]} ${e[1]};-14 ${e[0]} ${e[1]};8 ${e[0]} ${e[1]};-14 ${e[0]} ${e[1]};0 ${e[0]} ${e[1]}" dur="1.1s" repeatCount="indefinite"/>`;
   if(anim==='pump')g+=`<animateTransform attributeName="transform" type="translate" values="0 0;0 -7;0 0" dur=".5s" repeatCount="indefinite"/>`;
   if(anim==='clapL')g+=`<animateTransform attributeName="transform" type="translate" values="-5 1;1 0;-5 1" dur=".36s" repeatCount="indefinite"/>`;
@@ -128,15 +128,13 @@ function avArm(sx,sy,S,u,m,anim){
 function avHead(P,u){
   const A=AVC,F=P.face,b=AV_BROWS[F.brows]||AV_BROWS.calm;
   const brow=q=>`<path d="M${q[0]} ${q[1]} Q${q[2]} ${q[3]} ${q[4]} ${q[5]}" fill="none" stroke="${A.BROW}" stroke-width="4" stroke-linecap="round"/>`;
-  return `<path d="M58 84 C50 46 70 24 100 23 C132 22 150 46 142 84 C136 70 120 62 100 62 C80 62 64 70 58 84Z" fill="${A.HAIRD}"/>
+  return `${hairBack(u)}
     <ellipse cx="61" cy="88" rx="7.5" ry="11.5" fill="url(#sk${u})" stroke="${A.SKO}" stroke-width="1.2"/><path d="M60 82 Q64 88 60 95" stroke="${A.SKS}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
     <ellipse cx="139" cy="88" rx="7.5" ry="11.5" fill="url(#sk${u})" stroke="${A.SKO}" stroke-width="1.2"/><path d="M140 82 Q136 88 140 95" stroke="${A.SKS}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
     <path d="M62 76 C62 48 80 37 100 37 C120 37 138 48 138 76 C138 104 126 126 100 131 C74 126 62 104 62 76Z" fill="url(#sk${u})" stroke="${A.SKO}" stroke-width="1.3"/>
     <path d="M78 124 Q100 138 122 124 Q100 133 78 124Z" fill="${A.SKS}" opacity=".45"/>
     <ellipse cx="78" cy="100" rx="9" ry="6" fill="#ec9a86" opacity="${F.blush?.42:.2}"/><ellipse cx="122" cy="100" rx="9" ry="6" fill="#ec9a86" opacity="${F.blush?.42:.2}"/>
-    <path d="M59 80 C53 48 70 25 99 24 C130 23 148 46 141 80 C140 72 137 66 133 61 C128 64 121 65 114 63 C116 59 116 55 115 51 C107 59 94 63 81 63 C85 59 87 55 87 51 C80 57 71 62 64 64 C61 69 60 74 59 80Z" fill="url(#hr${u})" stroke="${A.HAIRD}" stroke-width="1" stroke-linejoin="round"/>
-    <path d="M70 40 C80 31 94 28 110 30 M66 52 C74 42 86 37 100 36 M118 34 C128 38 134 46 137 56 M84 47 C94 42 106 41 118 44" stroke="${A.HAIRD}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".6"/>
-    <path d="M76 33 C88 26 104 25 118 29" stroke="${A.HAIRL}" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".7"/>
+    ${hairFront(u)}
     ${brow(b[0])}${brow(b[1])}
     ${avEye(84,86,F.eyes[0],u,-1)}${avEye(116,86,F.eyes[1],u,1)}
     <path d="M100 88 Q96.5 100 99 103 Q102.5 104.5 105.5 101" fill="none" stroke="${A.SKO}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -155,17 +153,25 @@ function avivBody(name,uid){
     <linearGradient id="hr${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6747"/><stop offset=".55" stop-color="${A.HAIR}"/><stop offset="1" stop-color="#4f3725"/></linearGradient>
     <linearGradient id="te${u}" x1="0" x2="1"><stop offset="0" stop-color="#c9452d"/><stop offset=".4" stop-color="#ea6247"/><stop offset="1" stop-color="#c9452d"/></linearGradient>
     <linearGradient id="sh${u}" x1="0" x2="1"><stop offset="0" stop-color="#273250"/><stop offset=".5" stop-color="#37476b"/><stop offset="1" stop-color="#273250"/></linearGradient>
+    <pattern id="ks${u}" patternUnits="userSpaceOnUse" width="20" height="20" x="-3"><rect width="20" height="20" fill="${(KITS[KIT]||{}).stripes?KITS[KIT].stripes[1]:'#fff'}"/><rect width="10" height="20" fill="${(KITS[KIT]||{}).stripes?KITS[KIT].stripes[0]:'#fff'}"/></pattern>
+    <linearGradient id="kshade${u}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
     <radialGradient id="gr${u}"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
   </defs>`;
   const shoe=x=>`<path d="M${x-14} 292 Q${x-15} 278 ${x-5} 277 L${x+7} 277 Q${x+14} 284 ${x+16} 290 Q${x+17} 294 ${x+12} 294 L${x-12} 294 Q${x-14} 294 ${x-14} 292Z" fill="#f6f6f6" stroke="#7d828c" stroke-width="1.3"/><path d="M${x-14} 290 H${x+17}" stroke="#3d7bd1" stroke-width="3.4"/><rect x="${x-14}" y="292" width="31" height="4.4" rx="2.2" fill="#c9cdd4" stroke="#7d828c" stroke-width="1"/><path d="M${x-2} 279 l6 2 M${x} 283 l6 2" stroke="#7d828c" stroke-width="1.3" stroke-linecap="round"/>`;
   const legs=`<rect x="78" y="226" width="14" height="54" rx="6" fill="url(#skl${u})" stroke="${A.SKO}" stroke-width="1"/><rect x="108" y="226" width="14" height="54" rx="6" fill="url(#skl${u})" stroke="${A.SKO}" stroke-width="1"/>
-    <rect x="77" y="266" width="16" height="14" rx="5" fill="${A.SOCK}" stroke="#c9ced6"/><rect x="107" y="266" width="16" height="14" rx="5" fill="${A.SOCK}" stroke="#c9ced6"/>${shoe(84)}${shoe(116)}`;
-  const torso=`<path d="M71 198 L69 240 Q84 247 98 240 L100 208 L102 208 L104 240 Q118 247 131 240 L129 198Z" fill="url(#sh${u})"/>
+    <rect x="77" y="260" width="16" height="20" rx="5" fill="${KIT!=='tee'?KITS[KIT].socks:A.SOCK}" stroke="#c9ced6"/><rect x="107" y="260" width="16" height="20" rx="5" fill="${KIT!=='tee'?KITS[KIT].socks:A.SOCK}" stroke="#c9ced6"/>${shoe(84)}${shoe(116)}`;
+  const K=KITS[KIT]||KITS.tee,kit=KIT!=='tee';
+  const shirtFill=kit?(K.stripes?`url(#ks${u})`:K.solid):`url(#te${u})`;
+  const torso=`<path d="M71 198 L69 240 Q84 247 98 240 L100 208 L102 208 L104 240 Q118 247 131 240 L129 198Z" fill="${kit?K.shorts:`url(#sh${u})`}"/>
     <path d="M100 208 L100 239 M69 235 Q84 242 98.5 235 M104 235 Q118 242 131 235" stroke="${A.SHD}" stroke-width="1.5" fill="none" opacity=".7"/>
     <path d="M90 118 V${146+sh} Q100 154 110 ${146+sh} V118Z" fill="url(#skl${u})"/>
-    <path d="M68 ${142+sh} L88 ${138+sh} Q100 158 112 ${138+sh} L132 ${142+sh} L135 205 Q100 214 65 205Z" fill="url(#te${u})"/>
-    <path d="M80 170 Q86 182 82 200 M120 168 Q114 182 118 200 M98 178 Q102 190 100 204" stroke="#a83a26" stroke-width="1.6" fill="none" opacity=".4" stroke-linecap="round"/>
-    <path d="M88 ${138+sh} Q100 158 112 ${138+sh}" fill="none" stroke="${A.TEEL}" stroke-width="3.6" stroke-linecap="round"/>`;
+    <path d="M68 ${142+sh} L88 ${138+sh} Q100 158 112 ${138+sh} L132 ${142+sh} L135 205 Q100 214 65 205Z" fill="${shirtFill}" stroke="${kit?'rgba(0,0,0,.18)':'none'}"/>
+    ${kit?`<path d="M68 ${142+sh} L88 ${138+sh} Q100 158 112 ${138+sh} L132 ${142+sh} L135 205 Q100 214 65 205Z" fill="url(#kshade${u})"/>`:`<path d="M80 170 Q86 182 82 200 M120 168 Q114 182 118 200 M98 178 Q102 190 100 204" stroke="#a83a26" stroke-width="1.6" fill="none" opacity=".4" stroke-linecap="round"/>`}
+    <path d="M88 ${138+sh} Q100 158 112 ${138+sh}" fill="none" stroke="${kit?K.trim:A.TEEL}" stroke-width="3.6" stroke-linecap="round"/>
+    ${kit?`<path d="M66 204 Q100 213 134 204" stroke="${K.trim}" stroke-width="2.4" fill="none" opacity=".8"/>
+      <text x="100" y="${190}" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="26" fill="${K.numFill}" stroke="${K.numStroke}" stroke-width="1.6" paint-order="stroke">${K.num}</text>
+      ${K.stars?[86,100,114].map(x=>`<path d="M${x} 151 l1.6 3.4 3.7.4-2.8 2.5.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.8-2.5 3.7-.4z" fill="#e8b923" stroke="#9b7410" stroke-width=".5"/>`).join(''):''}
+      <path d="M71 198 L69 240 Q84 247 98 240 L100 208 L102 208 L104 240 Q118 247 131 240 L129 198Z" fill="${K.shorts}"/><path d="M100 208 L100 239" stroke="${K.shortsD}" stroke-width="1.5"/>`:''}`;
   const sL=[72,150+sh],sR=[128,150+sh];
   const armL=avArm(sL[0],sL[1],P.L,u,1,P.anim==='clap'?'clapL':(P.arm==='L'?P.anim:'')),armR=avArm(sR[0],sR[1],P.R,u,-1,P.anim==='clap'?'clapR':(P.arm==='R'?P.anim:''));
   const head=`<g transform="translate(0 ${P.shrug?4:0}) rotate(${P.headTilt||0} 100 135)">${avHead(P,u)}</g>`;
@@ -176,18 +182,69 @@ function avivBody(name,uid){
   return defs+`<g class="av-${n}" transform="translate(0 ${lift})"><ellipse cx="100" cy="295" rx="48" ry="6" fill="url(#gr${u})"/>${legs}${torso}${back}${head}${front}${extra}</g>`;
 }
 let avUid=0;
+let LOOK={style:'side'};
+function hairBack(u){
+  const A=AVC,st=LOOK.style;
+  if(st==='afro')return `<circle cx="100" cy="66" r="56" fill="${A.HAIRD}"/>`;
+  if(st==='long')return `<path d="M54 86 C44 40 72 18 100 18 C128 18 156 40 146 86 L150 140 Q130 150 118 134 L118 96 L82 96 L82 134 Q70 150 50 140Z" fill="${A.HAIRD}"/>`;
+  if(st==='curly')return `<path d="M56 88 C44 44 70 18 100 18 C130 18 156 44 144 88 C138 72 122 64 100 64 C78 64 62 72 56 88Z" fill="${A.HAIRD}"/>`;
+  if(st==='side')return `<path d="M58 84 C50 46 70 24 100 23 C132 22 150 46 142 84 C136 70 120 62 100 62 C80 62 64 70 58 84Z" fill="${A.HAIRD}"/>`;
+  return '';
+}
+function hairFront(u){
+  const A=AVC,st=LOOK.style,f=`fill="url(#hr${u})" stroke="${A.HAIRD}" stroke-width="1" stroke-linejoin="round"`;
+  let h='';
+  if(st==='side')h=`<path d="M59 80 C53 48 70 25 99 24 C130 23 148 46 141 80 C140 72 137 66 133 61 C128 64 121 65 114 63 C116 59 116 55 115 51 C107 59 94 63 81 63 C85 59 87 55 87 51 C80 57 71 62 64 64 C61 69 60 74 59 80Z" ${f}/><path d="M76 33 C88 26 104 25 118 29" stroke="${A.HAIRL}" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".7"/>`;
+  else if(st==='curly'){const c=[[66,58,11],[76,44,12],[90,36,12],[106,34,12],[121,40,12],[133,52,11],[138,66,9],[62,70,8],[84,52,9],[100,48,9],[116,52,9]];h=c.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" ${f}/>`).join('')+c.slice(0,6).map(([x,y,r])=>`<path d="M${x-r*.5} ${y-r*.2} q${r*.5} -${r*.6} ${r} 0" stroke="${A.HAIRL}" stroke-width="2" fill="none" opacity=".7"/>`).join('');}
+  else if(st==='afro')h=`<path d="M58 78 C56 52 76 40 100 40 C124 40 144 52 142 78 C134 64 118 58 100 58 C82 58 66 64 58 78Z" ${f}/>`;
+  else if(st==='buzz')h=`<path d="M62 74 C62 46 80 36 100 36 C120 36 138 46 138 74 C130 60 116 54 100 54 C84 54 70 60 62 74Z" ${f} opacity=".92"/>`;
+  else if(st==='mohawk')h=`<path d="M64 72 C64 50 80 40 100 40 C120 40 136 50 136 72 C128 60 116 56 100 56 C84 56 72 60 64 72Z" fill="${A.HAIRD}" opacity=".35"/><path d="M88 58 C86 40 90 22 98 12 C102 22 108 18 112 10 C114 26 114 42 112 58 C104 54 96 54 88 58Z" ${f}/>`;
+  else if(st==='spiky')h=`<path d="M60 78 L58 56 L68 60 L66 38 L80 48 L84 26 L96 42 L104 22 L112 42 L124 28 L124 50 L138 44 L134 62 L142 66 L140 78 C130 64 116 58 100 58 C84 58 70 64 60 78Z" ${f}/>`;
+  else if(st==='bun')h=`<circle cx="100" cy="22" r="14" ${f}/><path d="M60 78 C56 48 76 34 100 34 C124 34 144 48 140 78 C132 62 116 56 100 56 C84 56 68 62 60 78Z" ${f}/><path d="M86 30 Q100 38 114 30" stroke="${LOOK.band||'#fff'}" stroke-width="4" fill="none"/>`;
+  else if(st==='long')h=`<path d="M58 82 C54 48 74 30 100 30 C126 30 146 48 142 82 C136 66 120 58 100 58 C80 58 64 66 58 82Z" ${f}/>`;
+  if(LOOK.headband)h+=`<path d="M61 66 Q100 50 139 66" stroke="${LOOK.headband}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  if(LOOK.freckles)h+=[[76,98],[80,102],[73,103],[124,98],[120,102],[127,103]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.2" fill="#b86a4a" opacity=".7"/>`).join('');
+  return h;
+}
+function ballAt(x,y){return `<g transform="translate(${x} ${y})"><circle r="13" fill="#fff" stroke="#333" stroke-width="1.4"/><path d="M0 -5 L4.8 -1.5 L3 4 L-3 4 L-4.8 -1.5Z" fill="#222"/><path d="M0 -5 L0 -12.5 M4.8 -1.5 L11.8 -4 M3 4 L7.5 10 M-3 4 L-7.5 10 M-4.8 -1.5 L-11.8 -4" stroke="#333" stroke-width="1.2"/></g>`;}
+
+// football kits (national colours only: no crests, no makers' logos)
+const KITS={
+  tee:  {name:'החולצה של היום'},
+  arg:  {name:'ארגנטינה – בית',stripes:['#75aadb','#ffffff'],sleeve:'stripe',trim:'#1f2b5b',shorts:'#1c1d26',shortsD:'#0d0e14',socks:'#ffffff',num:'10',numFill:'#1f2b5b',numStroke:'#ffffff'},
+  argc: {name:'ארגנטינה – קפטן',stripes:['#75aadb','#ffffff'],sleeve:'stripe',trim:'#1f2b5b',shorts:'#1c1d26',shortsD:'#0d0e14',socks:'#ffffff',num:'10',numFill:'#1f2b5b',numStroke:'#ffffff',band:1,stars:3},
+  por:  {name:'פורטוגל',solid:'#c8102e',solidD:'#8f0a20',sleeve:'solid',trim:'#046a38',shorts:'#046a38',shortsD:'#023d20',socks:'#c8102e',num:'7',numFill:'#f3d26b',numStroke:'#046a38'},
+  arga: {name:'ארגנטינה – חוץ',solid:'#22306a',solidD:'#151e48',sleeve:'solid',trim:'#75aadb',shorts:'#22306a',shortsD:'#151e48',socks:'#22306a',num:'10',numFill:'#75aadb',numStroke:'#ffffff'}
+};
+let KIT='tee';
+const AVC0={...AVC};
 const AV_ANIM={jump:'aj',pump:'ap',nono:'an',slump:'as',shake:'ak',clap:'ac',giggle:'ag',wave:'',hop:'ah'};
-function avivFull(expr){
-  const n=avG(expr);
-  return `<svg class="fig ${AV_ANIM[AV_G[n].anim]||''}" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="אביב, ${AV_G[n].label}">${avivBody(n,++avUid)}</svg>`;
-}
 // head and shoulders in a round frame (small player card on wide screens, setup dialog)
-function avivFace(expr){
-  const n=avG(expr),id='fc'+(++avUid);
-  return `<svg viewBox="46 18 108 108" class="facefig ${AV_ANIM[AV_G[n].anim]||''}" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="100" cy="72" r="53"/></clipPath></defs><g clip-path="url(#${id})"><rect x="40" y="10" width="120" height="130" fill="#cfe6dd"/>${avivBody(n,avUid)}</g><circle cx="100" cy="72" r="52.3" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1.6"/></svg>`;
+
+
+const SK=(a,b,c)=>({SK:a,SKS:b,SKO:c});
+const HR=(a,b,c,br)=>({HAIR:a,HAIRD:b,HAIRL:c,BROW:br||b});
+const EY=(a,b)=>({IRIS:a,IRISD:b});
+
+
+
+// the two characters of a game against the computer: Aviv, and his rival ("Dad")
+const CHARS={
+  aviv:{name:'אביב',kit:'argc',look:{style:'side',c:{}}},
+  dad: {name:'אבא',kit:'por',look:{style:'spiky',c:{...SK('#efc4a0','#dca784','#a77656'),...HR('#232a3d','#121726','#3d4866'),...EY('#4a3a2a','#2a1f14')}}}
+};
+function useChar(who){const c=CHARS[who]||CHARS.aviv;for(const k in AVC0)AVC[k]=AVC0[k];Object.assign(AVC,c.look.c||{});LOOK=c.look;KIT=c.kit;return c;}
+function figBody(who,name,uid){useChar(who);return avivBody(name,uid);}
+function figFull(who,expr){const c=useChar(who),n=avG(expr);return `<svg class="fig ${AV_ANIM[AV_G[n].anim]||''}" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${c.name}, ${AV_G[n].label}">${avivBody(n,++avUid)}</svg>`;}
+function figFace(who,expr){
+  const c=useChar(who),n=avG(expr),id='fc'+(++avUid),bg=who==='dad'?'#f6d9d3':'#d7e8f6';
+  return `<svg viewBox="46 14 108 112" class="facefig ${AV_ANIM[AV_G[n].anim]||''}" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="100" cy="70" r="55"/></clipPath></defs><g clip-path="url(#${id})"><rect x="40" y="6" width="120" height="134" fill="${bg}"/>${avivBody(n,avUid)}</g><circle cx="100" cy="70" r="54.3" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1.6"/></svg>`;
 }
-function avivCard(expr){
-  const n=avG(expr);
-  return `<svg viewBox="16 20 168 182" class="fullfig ${AV_ANIM[AV_G[n].anim]||''}" aria-hidden="true">${avivBody(n,++avUid)}</svg>${avivFace(expr)}`;
+function figCard(who,expr){
+  const n=avG(expr);useChar(who);
+  return `<svg viewBox="16 14 168 188" class="fullfig ${AV_ANIM[AV_G[n].anim]||''}" aria-hidden="true">${avivBody(n,++avUid)}</svg>${figFace(who,expr)}`;
 }
-function avivBust(expr){return avivFace(expr);}
+function avivFull(expr){return figFull('aviv',expr);}
+function avivFace(expr){return figFace('aviv',expr);}
+function avivCard(expr){return figCard('aviv',expr);}
+function avivBust(expr){return figFace('aviv',expr);}
