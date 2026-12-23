@@ -328,10 +328,21 @@ body.fs #fsBar select{max-width:210px}
   body.fs.fsE #fsBar .row2 button,body.fs.fsE #fsBar .row2 select{min-height:38px;padding:5px 11px}
 }
 /* full screen: Aviv stands small beside the board (in the margin), and jumps in from the side for big moments */
-#fsfig,#fspop{position:fixed;pointer-events:none;display:none}
+#fsfig,#fspop,#fsfigD,#fspopD{position:fixed;pointer-events:none;display:none}
+#fsfigD svg,#fspopD svg{width:100%;height:100%;display:block;overflow:visible}
+body.fs.vsmode #fsfigD{display:block;z-index:4;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+body.fs.vsmode #fspopD{display:block;z-index:42;opacity:0;transform:translateX(-115%);transition:transform .5s cubic-bezier(.2,1.25,.4,1),opacity .25s;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4))}
+body.fs.vsmode #fspopD.in{opacity:1;transform:translateX(0) rotate(4deg)}
+body.fs.poppingD #fsfigD{opacity:0}
+#fspopD .bub{position:absolute;top:2%;left:72%;white-space:nowrap;background:#fff;color:#1f3b24;border:3px solid #c8102e;border-radius:18px;padding:6px 14px;font:800 clamp(16px,2.4vh,24px)/1.2 Rubik,Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.28)}
+@media (prefers-reduced-motion:reduce){body.fs.vsmode #fspopD{transition:opacity .2s}}
+.kindln{display:inline-block;margin:2px 0 8px;padding:4px 16px;border-radius:99px;font-weight:800;font-size:20px;color:#3a2600;background:linear-gradient(90deg,#f2c23e,#ffe07a,#f2c23e);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.kindln.k3{background:linear-gradient(90deg,#e8743b,#ffb36b,#e8743b);color:#3a1600}
+.kindln.k4{background:linear-gradient(90deg,#c8102e,#ff6b6b,#c8102e);color:#fff}
+.wincard.calm .kindln{filter:saturate(.6)}
 #fsfig svg,#fspop svg{width:100%;height:100%;display:block;overflow:visible}
 body.fs.vsmode #fsfig{display:block;z-index:4;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
-body.fs.vsmode #fspop{display:block;z-index:30;opacity:0;transform:translateX(115%);transition:transform .5s cubic-bezier(.2,1.25,.4,1),opacity .25s;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4))}
+body.fs.vsmode #fspop{display:block;z-index:42;opacity:0;transform:translateX(115%);transition:transform .5s cubic-bezier(.2,1.25,.4,1),opacity .25s;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4))}
 body.fs.vsmode #fspop.in{opacity:1;transform:translateX(0) rotate(-4deg)}
 body.fs.popping #fsfig{opacity:0}
 #fspop .bub{position:absolute;top:2%;right:72%;white-space:nowrap;background:#fff;color:#1f2b5b;border:3px solid #75aadb;border-radius:18px;padding:6px 14px;font:800 clamp(16px,2.4vh,24px)/1.2 Rubik,Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.28)}
@@ -424,7 +435,7 @@ body.fs.popping #fsfig{opacity:0}
 <div id="aviside" aria-hidden="true"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="winfx" dir="rtl" hidden></div>
-<div id="fsfig" aria-hidden="true"></div><div id="fspop" aria-hidden="true"></div>
+<div id="fsfig" aria-hidden="true"></div><div id="fspop" aria-hidden="true"></div><div id="fsfigD" aria-hidden="true"></div><div id="fspopD" aria-hidden="true"></div>
 <div class="overlay" id="setup" dir="rtl" hidden></div>
 <div class="overlay" id="settings" dir="rtl" hidden></div>
 <div class="overlay" id="rating" dir="rtl" hidden></div>
@@ -1028,6 +1039,16 @@ const slowK=p=>isComputer(p)?1.8:1;
 let gid=0;
 let V={fx:false,fy:false};
 const WINS={aviv:0,dad:0,w:0,b:0};
+const MARS={aviv:0,dad:0,w:0,b:0};
+// kind of win: 1 regular (the loser bore off), 2 mars, 3 Turkish mars (a checker still in the winner's home), 4 Chinese mars (a checker on the bar)
+function winKind(s,w){
+  const l=1-w;
+  if(s.off[l]>0)return 1;
+  if(s.bar[l]>0)return 4;
+  for(let i=0;i<24;i++)if(own(s,l,i)>0&&(w===W?i<=5:i>=18))return 3;
+  return 2;
+}
+const KIND_NAME={2:'מארס',3:'מארס טורקי',4:'מארס סיני'};
 
 function later(fn,ms){const my=gid;setTimeout(()=>{if(my===gid)fn();},ms);}
 let PAUSED=false;const HELD=[];
@@ -1447,31 +1468,43 @@ function renderFsFig(){
   el.style.cssText=`right:${right}px;bottom:${Math.round(innerHeight-g.bar.top+4)}px;width:${W}px;height:${H}px`;
   const n=avG(exprFor(G.human)),key=n+'|'+W;
   if(key!==fsFigKey){fsFigKey=key;el.innerHTML=`<svg viewBox="0 0 200 300" class="${AV_ANIM[AV_G[n].anim]||''}">${figBody('aviv',n,++avUid)}</svg>`;}
+  // Dad on the other side, in the margin to the left of the board
+  const eD=$('fsfigD');if(!eD)return;
+  const mL=g.b.left,left=mL>=W+8?Math.round((mL-W)/2):4;
+  eD.style.cssText=`left:${left}px;bottom:${Math.round(innerHeight-g.bar.top+4)}px;width:${W}px;height:${H}px`;
+  const nD=avG(exprFor(1-G.human)),keyD=nD+'|'+W;
+  if(keyD!==fsFigKeyD){fsFigKeyD=keyD;eD.innerHTML=`<svg viewBox="0 0 200 300" class="${AV_ANIM[AV_G[nD].anim]||''}">${figBody('dad',nD,++avUid)}</svg>`;}
 }
+let fsFigKeyD='';
 const POP_TXT={fistpump:'יש! אכלתי!',cheer:'יששש!',clap:'דאבל!',ohno:'אוי לא!',facepalm:'אוףףף...',thumbsup:'מהלך מעולה!',proud:'מהלך מעולה!',surprised:'מה?!',laugh:'חחח!'};
-let popT=0,popTimer=null;
-function popFig(n){
-  const el=$('fspop');
-  if(!el||!document.body.classList.contains('fs')||G.mode!=='vs'||!POP_TXT[n])return;
-  if(Date.now()-popT<3500)return;
+// what Dad says when he pops in (he cheers Aviv's good moments and, gently, his own)
+const POP_TXT_D={fistpump:'יש! אכלתי!',cheer:'יששש!',ohno:'אוי! אכלת לי!',facepalm:'אוף! אכלת לי!',surprised:'וואו, אכלת לי!',thumbsup:'כל הכבוד!',clap:'כל הכבוד!',proud:'כל הכבוד!'};
+const popS={aviv:{t:0,timer:null},dad:{t:0,timer:null}};
+function popFig(who,n,txt,force){
+  const D=who==='dad',el=$(D?'fspopD':'fspop');
+  txt=txt||(D?POP_TXT_D:POP_TXT)[n];
+  if(!el||!document.body.classList.contains('fs')||G.mode!=='vs'||!txt||!AV_G[n])return;
+  const st=popS[who];
+  if(!force&&Date.now()-st.t<3500)return;
   const g=fsGeom();if(!g)return;
-  popT=Date.now();
+  st.t=Date.now();
   // at most a strip of the board's outer edge (its frame and tray) is covered, never the points
-  const margin=innerWidth-g.b.right,allow=g.b.width*0.07;
+  const margin=D?g.b.left:innerWidth-g.b.right,allow=g.b.width*0.07;
   let H=Math.min(380,g.b.height*0.55),W=H*2/3;
   const room=margin+allow+W*0.12;                          // the figure may also run a little off the screen edge
   if(W>room){W=Math.max(room,120);H=W*1.5;}
-  const right=Math.round(Math.min(Math.max(margin+allow-W,-W*0.12),24));
-  el.style.cssText=`right:${right}px;top:${Math.round(g.b.top+g.b.height*0.12)}px;width:${Math.round(W)}px;height:${Math.round(H)}px`;
-  el.innerHTML=`<svg viewBox="0 0 200 300" class="${AV_ANIM[AV_G[n].anim]||''}">${figBody('aviv',n,++avUid)}</svg><div class="bub">${POP_TXT[n]}</div>`;
-  void el.offsetWidth;el.classList.add('in');document.body.classList.add('popping');
-  clearTimeout(popTimer);
-  popTimer=setTimeout(()=>{el.classList.remove('in');setTimeout(()=>document.body.classList.remove('popping'),450);},2300);
+  const side=Math.round(Math.min(Math.max(margin+allow-W,-W*0.12),24));
+  el.style.cssText=`${D?'left':'right'}:${side}px;top:${Math.round(g.b.top+g.b.height*0.12)}px;width:${Math.round(W)}px;height:${Math.round(H)}px`;
+  el.innerHTML=`<svg viewBox="0 0 200 300" class="${AV_ANIM[AV_G[n].anim]||''}">${figBody(D?'dad':'aviv',n,++avUid)}</svg><div class="bub">${txt}</div>`;
+  const cls=D?'poppingD':'popping';
+  el.classList.remove('in');void el.offsetWidth;el.classList.add('in');document.body.classList.add(cls);
+  clearTimeout(st.timer);
+  st.timer=setTimeout(()=>{el.classList.remove('in');setTimeout(()=>document.body.classList.remove(cls),450);},2300);
 }
-addEventListener('resize',()=>{fsFigKey='';renderFsFig();});
-function setExpr(p,e,ms){
+addEventListener('resize',()=>{fsFigKey='';fsFigKeyD='';renderFsFig();});
+function setExpr(p,e,ms,txt){
   G.expr[p]=e;renderPlayers();
-  if(G.mode==='vs'&&p===G.human&&ms>=2000)popFig(avG(e));
+  if(G.mode==='vs'&&ms>=2000)popFig(p===G.human?'aviv':'dad',avG(e),txt);
   const my=gid;setTimeout(()=>{if(my===gid){G.expr[p]=null;renderPlayers();}},ms);
 }
 function playerAvatar(p){
@@ -1499,7 +1532,7 @@ function renderPlayers(){
   const order=G.mode==='vs'?[G.human,1-G.human]:[W,B];
   $('players').innerHTML=order.map(p=>{
     const on=p===G.turn;
-    return `<div class="pcard${on?' on':''}"><div class="av">${playerAvatar(p)}</div><div><div class="pname">${nameOf(p)}</div><div class="psub"><span class="sw ${p===W?'w':'b'}"></span>${colorWord(p)} · ניצחונות ${WINS[winKey(p)]}</div></div></div>`;
+    return `<div class="pcard${on?' on':''}"><div class="av">${playerAvatar(p)}</div><div><div class="pname">${nameOf(p)}</div><div class="psub"><span class="sw ${p===W?'w':'b'}"></span>${colorWord(p)} · ניצחונות ${WINS[winKey(p)]}${MARS[winKey(p)]?` · מארסים ${MARS[winKey(p)]}`:''}</div></div></div>`;
   }).join('');
   // name tags on the two long edges of the board: the player sitting on the near side (bottom) and on the far side (top)
   const bottom=G.mode==='vs'?G.human:W;
@@ -2120,6 +2153,7 @@ function dieExt(q){
 }
 function rollDice3D(finals,Dms,side,fromNear,done,hold){
   const dice=ensureDice3D();
+  Dms=Math.max(Dms,S.speed==='fast'?650:850);   // short throws looked like the dice just appeared on the board
   const my_=gid,tid=G.tid;
   r3.dieVals=finals.slice();
   const up=new THREE.Vector3(0,1,0);
@@ -2135,7 +2169,7 @@ function rollDice3D(finals,Dms,side,fromNear,done,hold){
     // bounce schedule: first segment falls from the throw height, then smaller bounces
     const heights=[hold?hold.y:110+Math.random()*60];
     while(heights[heights.length-1]*0.3>6&&heights.length<5)heights.push(heights[heights.length-1]*0.3);
-    const parts=heights.map((h,j)=>Math.sqrt(h)*(j===0?0.5:1));
+    const parts=heights.map((h,j)=>Math.sqrt(h)*(j===0?0.85:1));   // the flight in before the first bounce gets a visible share
     const tot=parts.reduce((a,b)=>a+b,0);
     const bounceFrac=0.62;
     const ends=[];let acc=0;for(const pt of parts){acc+=pt/tot*bounceFrac*Di;ends.push(acc);}
@@ -2513,7 +2547,7 @@ function rollDuration(){
     case 'fast':return 450;
     case 'slow':return 1900;
     case 'normal':return 1000;
-    default:{const r=Math.random();return r<.4?350+Math.random()*350:r<.75?800+Math.random()*600:1500+Math.random()*900;}
+    default:{const r=Math.random();return r<.4?700+Math.random()*250:r<.75?800+Math.random()*600:1500+Math.random()*900;}
   }
 }
 function tumble(finals,D,done){
@@ -2650,7 +2684,7 @@ function roll(){
 function finishRoll(a,b){
   noteRoll(a,b);
   G.dice=a===b?[a,a,a,a]:[a,b];
-  if(a===b&&G.mode==='vs')setExpr(G.human,G.turn===G.human?pickG(['clap','cheer','surprised']):'worried',2600);
+  if(a===b&&G.mode==='vs'){setExpr(G.human,G.turn===G.human?pickG(['clap','cheer','surprised']):'worried',2600);if(G.turn!==G.human)setExpr(G.turn,'cheer',2600,'דאבל!');}
   G.rem=G.dice.slice().sort((x,y)=>x-y);
   G.hist=[];G.sel=null;G.hint=null;memo.clear();
   G.cur=isComputer(G.turn)?null:{player:G.turn,before:G.state,dice:G.dice.slice(),moves:[]};
@@ -2660,7 +2694,7 @@ function finishRoll(a,b){
     G.phase='stuck';
     render();
     showSkip(skipText(G.turn,G.state.bar[G.turn]>0)+', התור עובר',3600);
-    setExpr(G.turn,pickG(['facepalm','shrug','sad']),3200);
+    setExpr(G.turn,pickG(['facepalm','shrug','sad']),3200,G.mode==='vs'&&G.turn!==G.human?'אוף, אין לי מהלך':undefined);
     laterT(endTurn,3700);
     return;
   }
@@ -2692,7 +2726,7 @@ function afterMove(){
   };
   if(G.state.off[G.turn]===15){
     closeCur();
-    G.phase='over';WINS[winKey(G.turn)]++;render();celebrate(G.turn);return;
+    G.phase='over';WINS[winKey(G.turn)]++;G.kind=winKind(G.state,G.turn);if(G.kind>1)MARS[winKey(G.turn)]++;render();celebrate(G.turn);return;
   }
   if(G.rem.length===0||legalMoves(G.state,G.turn,G.rem).length===0){
     closeCur();
@@ -2716,7 +2750,7 @@ function playMove(m,cb){
     G.last=steps[steps.length-1];
     G.since++;
     if(hit)ST().hit[p]++;
-    if(hit){setExpr(p,pickG(['fistpump','fistpump','cheer','laugh']),2600);setExpr(1-p,pickG(['ohno','facepalm','surprised']),2600);}
+    if(hit){setExpr(p,pickG(G.mode==='vs'&&p!==G.human?['fistpump','cheer']:['fistpump','fistpump','cheer','laugh']),2600);setExpr(1-p,pickG(['ohno','facepalm','surprised']),2600);}
     if(hit&&G.mode==='vs')showReact(p===G.human?'eat':'eaten');
     cb();
   });
@@ -2771,7 +2805,7 @@ function maybePraise(){
   const el=$('praise');el.textContent=G.mode==='two'?PRAISE2[i%PRAISE2.length].replace('{n}',nameOf(G.rated?G.rated.player:G.turn)):PRAISE[i];
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
   clearTimeout(praiseTimer);praiseTimer=setTimeout(()=>el.classList.remove('show'),6700);
-  if(G.mode==='vs')setExpr(G.human,pickG(['thumbsup','proud','clap','cheer']),5000);
+  if(G.mode==='vs'){setExpr(G.human,pickG(['thumbsup','proud','clap','cheer']),5000);setExpr(1-G.human,pickG(['thumbsup','clap']),3000,'כל הכבוד!');}
   sfxPraise();
 }
 
@@ -2835,17 +2869,22 @@ function startFx(ms){
   fxRaf=requestAnimationFrame(step);
 }
 function hideWin(){const w=$('winfx');if(w){w.hidden=true;w.innerHTML='';}stopFx();}
+function kindLine(){
+  const k=G.kind||1;if(k<2)return '';
+  return `<div class="kindln k${k}">${KIND_NAME[k]}!</div>`;
+}
 function celebrate(winner){
   const vs=G.mode==='vs',hw=vs&&winner===G.human,txt=complimentFor(winner),w=$('winfx');
+  if(vs)setTimeout(()=>{if(G.phase==='over')popFig('dad',hw?'clap':'cheer',hw?'כל הכבוד אביב!':'ניצחתי הפעם!',true);},700);
   if(!w)return;
   w.classList.toggle('calm',vs&&!hw);
   const again=`<div class="row"><button class="primary" id="winAgain">משחק חדש</button><button id="winClose">סגור</button></div>`;
   if(hw||!vs){
     sfxWin();setTimeout(()=>{if(G.phase==='over')sfxWin();},800);
     startFx(5200);
-    w.innerHTML=`<div class="wincard" role="dialog" aria-live="polite"><div class="trophy">🏆</div><h2>${vs?'אביב ניצח!':nameOf(winner)+' ניצח!'}</h2><p>${txt}</p>${again}</div>`;
+    w.innerHTML=`<div class="wincard" role="dialog" aria-live="polite"><div class="trophy">🏆</div><h2>${vs?'אביב ניצח!':nameOf(winner)+' ניצח!'}</h2>${kindLine()}<p>${txt}</p>${again}</div>`;
   }else{
-    w.innerHTML=`<div class="wincard calm" role="dialog" aria-live="polite"><div class="trophy">🙂</div><h2>אבא ניצח הפעם</h2><p>${txt}</p>${again}</div>`;
+    w.innerHTML=`<div class="wincard calm" role="dialog" aria-live="polite"><div class="trophy">🙂</div><h2>אבא ניצח הפעם</h2>${kindLine()}<p>${txt}</p>${again}</div>`;
   }
   w.hidden=false;
   $('winAgain').onclick=()=>{hideWin();$('newgame').click();};
@@ -3470,7 +3509,7 @@ async function engAnalyse(before,p,rem,mineKey,deep,onProgress,budgetMs){
   const v2=new Array(n).fill(null);
   const steps=s2.size+(deep?ENG_K3+1:0);
   let k=0;
-  for(const i of s2){v2[i]=feN2(fp[i]);if(onProgress)onProgress(++k/steps);if(deep)await yieldUI();}
+  for(const i of s2){v2[i]=feN2(fp[i]);if(onProgress)onProgress(++k/steps);await yieldUI();}
   const o2=[...s2].sort((a,b)=>v2[b]-v2[a]);
   const v3=new Array(n).fill(null);
   if(deep&&n>1){
@@ -3616,7 +3655,7 @@ function saveGame(){
     if(G.phase==='setup'||G.busy)return;
     localStorage.setItem('sb_game_v1',JSON.stringify({v:1,st:G.state,turn:G.turn,human:G.human,mode:G.mode,level:G.level,dir:G.dir,
       phase:G.phase==='rolling'?'roll':G.phase,dice:G.phase==='rolling'?[]:G.dice,rem:G.phase==='rolling'?[]:G.rem,
-      hist:G.hist.map(h=>({state:h.state,rem:h.rem})),prevTr:G.prevTr,stats:G.st||null,names:G.names||null,wins:WINS}));
+      hist:G.hist.map(h=>({state:h.state,rem:h.rem})),prevTr:G.prevTr,stats:G.st||null,names:G.names||null,wins:WINS,mars:MARS}));
   }catch(e){}
 }
 function placeDiceStatic(vals,side){
@@ -3639,7 +3678,7 @@ function tryRestore(){
     $('mode').value=d.mode;S.mode=d.mode;$('level').value=d.level;
     G={mode:d.mode,level:d.level,state:d.st,turn:d.turn,human:d.human,dir:d.dir||'ccw',dice:d.dice||[],rem:d.rem||[],phase:d.phase,hist:d.hist||[],
        sel:null,peek:null,hint:null,last:null,expr:[null,null],tid:0,legal:[],busy:false,hide:null,since:0,cur:null,rated:null,tr:null,prevTr:d.prevTr||null,trail:false,st:d.stats||null,names:d.names||null};
-    Object.assign(WINS,d.wins||{});
+    Object.assign(WINS,d.wins||{});Object.assign(MARS,d.mars||{});
     $('level').style.display=d.mode==='vs'?'':'none';
     if(r3&&r3.ok)hideDice3D();
     if(G.phase==='ending'||(G.phase==='move'&&!G.rem.length)){endTurn();return true;}
@@ -3795,7 +3834,7 @@ function setFs(on){
   hideHover();
   setTimeout(()=>{if(r3&&r3.ok)fit3D();},60);setTimeout(()=>{if(r3&&r3.ok)fit3D();},400);
   setTimeout(fitFsMsg,60);
-  fsFigKey='';setTimeout(renderFsFig,80);setTimeout(renderFsFig,450);
+  fsFigKey='';fsFigKeyD='';setTimeout(renderFsFig,80);setTimeout(renderFsFig,450);
 }
 $('fsBtn').addEventListener('click',()=>{
   const on=!fsOn;
@@ -3822,4 +3861,4 @@ render();
 if(!tryRestore())newGame();
 </script>
 
-<script>(function(){const ME='d2146833dc87';if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}let pending=false;const idle=()=>{try{return !G||G.phase==='over'||G.phase==='setup'||(pips(G.state,0)===167&&pips(G.state,1)===167);}catch(e){return true;}};const go=()=>{if(idle())location.reload();else pending=true;};const check=()=>{if(location.protocol!=='https:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(v&&v.id&&v.id!==ME)go();}).catch(()=>{});};addEventListener('load',()=>setTimeout(check,3000));document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});setInterval(()=>{if(pending){if(idle())location.reload();}else check();},15*60*1000);setInterval(()=>{if(pending&&idle())location.reload();},5000);})();</script></body></html>
+<script>(function(){const ME='b445412e85bc';if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}let pending=false;const idle=()=>{try{return !G||G.phase==='over'||G.phase==='setup'||(pips(G.state,0)===167&&pips(G.state,1)===167);}catch(e){return true;}};const go=()=>{if(idle())location.reload();else pending=true;};const check=()=>{if(location.protocol!=='https:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(v&&v.id&&v.id!==ME)go();}).catch(()=>{});};addEventListener('load',()=>setTimeout(check,3000));document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});setInterval(()=>{if(pending){if(idle())location.reload();}else check();},15*60*1000);setInterval(()=>{if(pending&&idle())location.reload();},5000);})();</script></body></html>
