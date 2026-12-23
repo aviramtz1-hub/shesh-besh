@@ -1369,6 +1369,8 @@ function avivBody(name,uid){
     <path d="M68 ${142+sh} L88 ${138+sh} Q100 158 112 ${138+sh} L132 ${142+sh} L135 205 Q100 214 65 205Z" fill="${shirtFill}" stroke="${kit?'rgba(0,0,0,.18)':'none'}"/>
     ${kit||O?`<path d="M68 ${142+sh} L88 ${138+sh} Q100 158 112 ${138+sh} L132 ${142+sh} L135 205 Q100 214 65 205Z" fill="url(#kshade${u})"/>`:`<path d="M80 170 Q86 182 82 200 M120 168 Q114 182 118 200 M98 178 Q102 190 100 204" stroke="#a83a26" stroke-width="1.6" fill="none" opacity=".4" stroke-linecap="round"/>`}
     ${O&&!kit&&O.top==='heart'?`<path d="M100 192 C88 182 84 172 92 167 C96 164 100 167 100 171 C100 167 104 164 108 167 C116 172 112 182 100 192Z" fill="${O.tc==='#ec6aa0'||O.tc==='#e2563b'?'#fff':'#ec4f86'}" stroke="rgba(0,0,0,.15)"/>`:''}
+    ${O&&!kit&&O.top==='hoodie'?`<path d="M80 ${140+sh} Q100 ${126+sh} 120 ${140+sh} Q114 ${152+sh} 100 ${154+sh} Q86 ${152+sh} 80 ${140+sh}Z" fill="${shadeHex(O.tc,-.2)}" stroke="rgba(0,0,0,.2)"/><path d="M95 ${152+sh} L93 174 M105 ${152+sh} L107 174" stroke="#f4f4f6" stroke-width="2.2" stroke-linecap="round"/><circle cx="93" cy="175" r="2" fill="#f4f4f6"/><circle cx="107" cy="175" r="2" fill="#f4f4f6"/><path d="M80 184 L120 184 L126 202 Q100 207 74 202Z" fill="${shadeHex(O.tc,-.12)}" stroke="rgba(0,0,0,.18)"/><path d="M66 203 Q100 212 134 203" stroke="${shadeHex(O.tc,-.3)}" stroke-width="4" fill="none"/>`:''}
+    ${O&&!kit&&O.top==='overalls'?`<path d="M74 ${146+sh} L86 168 M126 ${146+sh} L114 168" stroke="${shadeHex(O.bc,-.05)}" stroke-width="7" stroke-linecap="round"/><path d="M82 166 L118 166 L120 204 Q100 210 80 204Z" fill="url(#ob${u})" stroke="rgba(0,0,0,.22)"/><rect x="91" y="174" width="18" height="12" rx="3" fill="${shadeHex(O.bc,-.18)}"/><circle cx="86" cy="170" r="2.6" fill="#e8c64a"/><circle cx="114" cy="170" r="2.6" fill="#e8c64a"/>`:''}
     ${O&&!kit&&O.top==='dress'?`<path d="M67 196 Q100 204 133 196" stroke="${shadeHex(O.tc,-.3)}" stroke-width="3" fill="none"/>`:''}
     <path d="M88 ${138+sh} Q100 158 112 ${138+sh}" fill="none" stroke="${kit?K.trim:(O?shadeHex(O.tc,O.tc==='#f4f4f6'?-.25:-.28):A.TEEL)}" stroke-width="3.6" stroke-linecap="round"/>
     ${kit?`<path d="M66 204 Q100 213 134 204" stroke="${K.trim}" stroke-width="2.4" fill="none" opacity=".8"/>
@@ -1389,6 +1391,9 @@ let LOOK={style:'side'};
 function hairBack(u){
   const A=AVC,st=LOOK.style;
   if(st==='afro')return `<circle cx="100" cy="66" r="56" fill="${A.HAIRD}"/>`;
+  if(st==='wavy')return `<path d="M54 86 C44 40 72 18 100 18 C128 18 156 40 146 86 C153 98 143 108 150 120 C157 132 145 142 151 154 Q137 162 124 150 C129 138 117 129 122 116 L118 96 L82 96 L78 116 C83 129 71 138 76 150 Q63 162 49 154 C55 142 43 132 50 120 C57 108 47 98 54 86Z" fill="${A.HAIRD}"/><path d="M52 104 C58 112 50 122 56 130 M148 104 C142 112 150 122 144 130" stroke="${A.HAIRL}" stroke-width="2.4" fill="none" opacity=".6" stroke-linecap="round"/>`;
+  if(st==='braid'){const bc=OUTFIT?OUTFIT.tc:'#ec6aa0';let br='';for(let i=0;i<6;i++){const y=104+i*11.5,x=140+(i%2?3:-1);br+=`<ellipse cx="${x}" cy="${y}" rx="${8.5-i*.4}" ry="7.2" fill="url(#hr${u})" stroke="${A.HAIRD}" stroke-width="1" transform="rotate(${i%2?-22:22} ${x} ${y})"/>`;}
+    return `<path d="M58 84 C50 46 70 24 100 23 C132 22 150 46 142 84 C136 70 120 62 100 62 C80 62 64 70 58 84Z" fill="${A.HAIRD}"/>${br}<rect x="134" y="170" width="12" height="6" rx="3" fill="${bc}"/><path d="M135 176 Q140 190 145 176Z" fill="url(#hr${u})" stroke="${A.HAIRD}" stroke-width="1"/>`;}
   if(st==='pig')return `<path d="M58 84 C50 46 70 24 100 23 C132 22 150 46 142 84 Z" fill="${A.HAIRD}"/><g fill="url(#hr${u})" stroke="${A.HAIRD}" stroke-width="1"><path d="M58 70 C40 74 32 96 38 122 C42 134 52 130 50 118 C48 100 54 86 62 80Z"/><path d="M142 70 C160 74 168 96 162 122 C158 134 148 130 150 118 C152 100 146 86 138 80Z"/></g><circle cx="58" cy="74" r="5" fill="${OUTFIT?OUTFIT.tc:'#ec6aa0'}"/><circle cx="142" cy="74" r="5" fill="${OUTFIT?OUTFIT.tc:'#ec6aa0'}"/>`;
   if(st==='long')return `<path d="M54 86 C44 40 72 18 100 18 C128 18 156 40 146 86 L150 140 Q130 150 118 134 L118 96 L82 96 L82 134 Q70 150 50 140Z" fill="${A.HAIRD}"/>`;
   if(st==='curly')return `<path d="M56 88 C44 44 70 18 100 18 C130 18 156 44 144 88 C138 72 122 64 100 64 C78 64 62 72 56 88Z" fill="${A.HAIRD}"/>`;
@@ -1405,6 +1410,8 @@ function hairFront(u){
   else if(st==='mohawk')h=`<path d="M64 72 C64 50 80 40 100 40 C120 40 136 50 136 72 C128 60 116 56 100 56 C84 56 72 60 64 72Z" fill="${A.HAIRD}" opacity=".35"/><path d="M88 58 C86 40 90 22 98 12 C102 22 108 18 112 10 C114 26 114 42 112 58 C104 54 96 54 88 58Z" ${f}/>`;
   else if(st==='spiky')h=`<path d="M60 78 L58 56 L68 60 L66 38 L80 48 L84 26 L96 42 L104 22 L112 42 L124 28 L124 50 L138 44 L134 62 L142 66 L140 78 C130 64 116 58 100 58 C84 58 70 64 60 78Z" ${f}/>`;
   else if(st==='bun')h=`<circle cx="100" cy="22" r="14" ${f}/><path d="M60 78 C56 48 76 34 100 34 C124 34 144 48 140 78 C132 62 116 56 100 56 C84 56 68 62 60 78Z" ${f}/><path d="M86 30 Q100 38 114 30" stroke="${LOOK.band||'#fff'}" stroke-width="4" fill="none"/>`;
+  else if(st==='wavy')h=`<path d="M58 82 C54 48 74 30 100 30 C126 30 146 48 142 82 C138 72 130 66 122 62 C118 66 110 66 104 60 C96 66 86 66 80 61 C72 65 64 72 58 82Z" ${f}/><path d="M74 44 Q80 38 88 40 Q96 42 102 36 M108 40 Q116 36 124 42" stroke="${A.HAIRL}" stroke-width="2.6" fill="none" opacity=".7" stroke-linecap="round"/>`;
+  else if(st==='braid')h=`<path d="M59 80 C53 48 70 25 99 24 C130 23 148 46 141 80 C136 68 126 62 112 58 C100 62 82 64 66 70 C62 73 60 76 59 80Z" ${f}/><path d="M76 33 C88 26 104 25 118 29" stroke="${A.HAIRL}" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".7"/>`;
   else if(st==='long'||st==='pig')h=`<path d="M58 82 C54 48 74 30 100 30 C126 30 146 48 142 82 C136 66 120 58 100 58 C80 58 64 66 58 82Z" ${f}/>`;
   if(LOOK.headband)h+=`<path d="M61 66 Q100 50 139 66" stroke="${LOOK.headband}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
   const acc=OUTFIT&&OUTFIT.acc,ac=OUTFIT?OUTFIT.tc:'#ec6aa0',ac2=ac==='#f4f4f6'?'#ec6aa0':ac;
@@ -1448,7 +1455,7 @@ const CHARS={
   aviv:{name:'אביב',kit:'argc',look:{style:'side',c:{}}},
   dad: {name:'אבא',kit:'por',look:{style:'spiky',c:{...SK('#efc4a0','#dca784','#a77656'),...HR('#232a3d','#121726','#3d4866'),...EY('#4a3a2a','#2a1f14')}}}
 };
-const PLAYER_LOOKS=['side','long','bun','curly','pig'];
+const PLAYER_LOOKS=['side','long','bun','curly','pig','wavy','braid'];
 const FOOT_KITS=['argc','arg','arga'];
 function playerChar(o){
   o=o||S;const hc=HAIRC[o.phair]||HAIRC.brown,foot=FOOT_KITS.includes(o.pkit);
@@ -3771,11 +3778,11 @@ const SETTING_ROWS=[
 ];
 // who plays on this device (in a game against Dad): name, boy or girl, character and kit. Kept on this device only.
 const PK_OPTS={
-  plook:[['side','קצר'],['long','ארוך'],['bun','קוקו'],['curly','מתולתל'],['pig','שתי קוקיות']],
+  plook:[['side','קצר'],['long','ארוך'],['wavy','גלי'],['curly','מתולתל'],['bun','קוקו'],['pig','שתי קוקיות'],['braid','צמה']],
   phair:Object.keys(HAIRC),
   pacc:[['none','בלי'],['band','קשת'],['bow','פפיון'],['flower','פרח']],
   pglass:[['none','בלי'],['round','משקפיים'],['color','משקפיים צבעוניים']],
-  pkit:[['tee','חולצה'],['stripes','חולצת פסים'],['heart','חולצה עם לב'],['dress','שמלה'],['argc','ארגנטינה – קפטן'],['arg','ארגנטינה'],['arga','ארגנטינה – חוץ']],
+  pkit:[['tee','חולצה'],['stripes','חולצת פסים'],['heart','חולצה עם לב'],['hoodie','קפוצ׳ון'],['overalls','אוברול'],['dress','שמלה'],['argc','ארגנטינה – קפטן'],['arg','ארגנטינה'],['arga','ארגנטינה – חוץ']],
   ptopc:['coral','pink','purple','sky','yellow','green','white'],
   pbot:[['shorts','מכנסיים קצרים'],['skirt','חצאית'],['pants','מכנסיים ארוכים']],
   pbotc:['navy','jeans','black','khaki','lilac','rose']
@@ -3954,4 +3961,4 @@ render();
 if(!tryRestore())newGame();
 </script>
 
-<script>(function(){const ME='46fa10f58710';if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}let pending=false;const idle=()=>{try{return !G||G.phase==='over'||G.phase==='setup'||(pips(G.state,0)===167&&pips(G.state,1)===167);}catch(e){return true;}};const go=()=>{if(idle())location.reload();else pending=true;};const check=()=>{if(location.protocol!=='https:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(v&&v.id&&v.id!==ME)go();}).catch(()=>{});};addEventListener('load',()=>setTimeout(check,3000));document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});setInterval(()=>{if(pending){if(idle())location.reload();}else check();},15*60*1000);setInterval(()=>{if(pending&&idle())location.reload();},5000);})();</script></body></html>
+<script>(function(){const ME='ed8e4ebd57e8';if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}let pending=false;const idle=()=>{try{return !G||G.phase==='over'||G.phase==='setup'||(pips(G.state,0)===167&&pips(G.state,1)===167);}catch(e){return true;}};const go=()=>{if(idle())location.reload();else pending=true;};const check=()=>{if(location.protocol!=='https:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(v&&v.id&&v.id!==ME)go();}).catch(()=>{});};addEventListener('load',()=>setTimeout(check,3000));document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});setInterval(()=>{if(pending){if(idle())location.reload();}else check();},15*60*1000);setInterval(()=>{if(pending&&idle())location.reload();},5000);})();</script></body></html>
