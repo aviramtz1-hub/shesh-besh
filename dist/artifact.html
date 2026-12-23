@@ -140,6 +140,11 @@ details ul{margin:8px 0 0;padding-inline-start:20px;display:flex;flex-direction:
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{border-width:2px}
 .seg button.sel{border-color:var(--accent);background:var(--accent-soft);font-weight:500}
+.row.who .seg{margin-top:8px}
+.row.who .pname{display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:500}
+.row.who .pname input{font:inherit;padding:6px 10px;border-radius:10px;border:2px solid var(--line,#d8c9ae);width:min(220px,60vw)}
+.row.who .looks button.look{width:68px;height:68px;padding:2px;border-radius:50%;overflow:hidden}
+.row.who .looks svg{width:100%;height:100%;display:block}
 .note{color:var(--muted);font-size:14px;margin:0}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 
@@ -1026,7 +1031,7 @@ if(NET_B64)nnLoad(NET_B64);
 try{if(typeof window!=='undefined')boWarm();}catch(e){}
 
 // ===== settings (remembered in this browser when possible) =====
-const DEF={names:['',''],color:'ask',dir:'ask',theme:'classic',speed:'varied',sound:true,mode:'vs',level:'easy',view:'3d',moves:'direct',hints:'none',hand:'off',autobear:'off',automove:'on'};
+const DEF={names:['',''],color:'ask',dir:'ask',theme:'classic',speed:'varied',sound:true,mode:'vs',level:'easy',view:'3d',moves:'direct',hints:'none',hand:'off',autobear:'off',automove:'on',pname:'אביב',pg:'m',plook:'side',pkit:'argc'};
 const S=Object.assign({},DEF);
 try{const raw=localStorage.getItem('sb_settings_v1');if(raw)Object.assign(S,JSON.parse(raw));}catch(e){}
 function saveS(){try{localStorage.setItem('sb_settings_v1',JSON.stringify(S));}catch(e){}}
@@ -1055,7 +1060,11 @@ let PAUSED=false;const HELD=[];
 function laterT(fn,ms){const my=gid,t=G.tid;setTimeout(()=>{if(my!==gid||t!==G.tid)return;if(PAUSED){HELD.push(()=>{if(my===gid&&t===G.tid)fn();});return;}fn();},ms);}
 function setPaused(v){PAUSED=v;if(!v){const q=HELD.splice(0);q.forEach(f=>f());}}
 const isComputer=p=>G.mode==='vs'&&p!==G.human;
-function nameOf(p){return G.mode==='vs'?(p===G.human?'אביב':'אבא'):((G.names&&G.names[p])||(p===W?'הלבן':'השחור'));}
+const PN=()=>((S.pname||'').trim()||'אביב');
+const FEM=()=>S.pg==='f';
+const gx=(m,f)=>(G.mode==='vs'&&FEM())?f:m;                                   // the player of this device: a boy or a girl
+const gp=(p,m,f)=>(G.mode==='vs'&&p===G.human&&FEM())?f:m;     // a given player (Dad and two-player names stay as they are)
+function nameOf(p){return G.mode==='vs'?(p===G.human?PN():'אבא'):((G.names&&G.names[p])||(p===W?'הלבן':'השחור'));}
 const colorWord=p=>p===W?'לבנים':'שחורים';
 function winKey(p){return G.mode==='vs'?(p===G.human?'aviv':'dad'):(p===W?'w':'b');}
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -1404,8 +1413,16 @@ const CHARS={
   aviv:{name:'אביב',kit:'argc',look:{style:'side',c:{}}},
   dad: {name:'אבא',kit:'por',look:{style:'spiky',c:{...SK('#efc4a0','#dca784','#a77656'),...HR('#232a3d','#121726','#3d4866'),...EY('#4a3a2a','#2a1f14')}}}
 };
+const PLAYER_LOOKS={side:{style:'side',c:{}},long:{style:'long',c:{...HR('#6b4226','#4a2c18','#8c5a35')}},bun:{style:'bun',c:{...HR('#6b4226','#4a2c18','#8c5a35')}}};
+function applyPlayer(){
+  CHARS.aviv.name=PN();CHARS.aviv.kit=KITS[S.pkit]?S.pkit:'argc';CHARS.aviv.look=PLAYER_LOOKS[S.plook]||PLAYER_LOOKS.side;
+  const t=`שש-בש של ${PN()}`;document.title=t;const h=document.querySelector('header h1, h1');if(h)h.textContent=t;
+  try{fsFigKey='';fsFigKeyD='';}catch(e){}
+  const sd=document.getElementById('aviside');if(sd)sd.dataset.k='';
+}
 function useChar(who){const c=CHARS[who]||CHARS.aviv;for(const k in AVC0)AVC[k]=AVC0[k];Object.assign(AVC,c.look.c||{});LOOK=c.look;KIT=c.kit;return c;}
 function figBody(who,name,uid){useChar(who);return avivBody(name,uid);}
+applyPlayer();
 function figFull(who,expr){const c=useChar(who),n=avG(expr);return `<svg class="fig ${AV_ANIM[AV_G[n].anim]||''}" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${c.name}, ${AV_G[n].label}">${avivBody(n,++avUid)}</svg>`;}
 function figFace(who,expr){
   const c=useChar(who),n=avG(expr),id='fc'+(++avUid),bg=who==='dad'?'#f6d9d3':'#d7e8f6';
@@ -2487,17 +2504,17 @@ function render(){
   let msg='',warn=false;
   const nm=nameOf(G.turn);
   const remTxt=gl&&G.rem.length?` מהלכים: ${G.rem.slice().sort((a,b)=>b-a).join(' · ')}`:'';
-  if(G.phase==='over')msg=(G.mode==='vs'&&G.turn!==G.human)?`${nm} ניצח הפעם.`:`🎉 ${nm} ניצח!`;
+  if(G.phase==='over')msg=(G.mode==='vs'&&G.turn!==G.human)?`${nm} ניצח הפעם.`:`🎉 ${nm} ${gp(G.turn,'ניצח','ניצחה')}!`;
   else if(G.phase==='skip'){msg=`${nm}: אין מהלך אפשרי. התור עובר.`;warn=true;}
   else if(G.phase==='stuck'){
-    msg=humanTurn?`${nm}: אין מהלך אפשרי. לחץ על חייל ואז על עמודה כדי לראות למה היא חסומה.`:`${nm}: אין מהלך אפשרי. התור עובר.`;warn=true;
+    msg=humanTurn?`${nm}: אין מהלך אפשרי. ${gp(G.turn,'לחץ','לחצי')} על חייל ואז על עמודה כדי לראות למה היא חסומה.`:`${nm}: אין מהלך אפשרי. התור עובר.`;warn=true;
   }
   else if(G.phase==='rolling')msg=`${nm} זורק קוביות…`;
-  else if(G.phase==='roll')msg=humanTurn?`התור של ${nm}. זרוק קוביות.`:`${nm} מתכונן לזרוק…`;
+  else if(G.phase==='roll')msg=humanTurn?`התור של ${nm}. ${gp(G.turn,'זרוק','זרקי')} קוביות.`:`${nm} מתכונן לזרוק…`;
   else if(G.phase==='move'){
     if(!humanTurn)msg=`${nm} משחק…${remTxt}`;
     else if(s.bar[G.turn]>0)msg=`התור של ${nm}. יש חייל על הפס, קודם מחזירים אותו ללוח.${remTxt}`;
-    else msg=`התור של ${nm}. לחץ על חייל ואז על היעד.${remTxt}`;
+    else msg=`התור של ${nm}. ${gp(G.turn,'לחץ','לחצי')} על חייל ואז על היעד.${remTxt}`;
   }else if(G.phase==='setup')msg='בוחרים הגדרות למשחק…';
   else msg=`התור של ${nm}${remTxt}`;
   if(G.note&&Date.now()<G.note.until){msg=G.note.text;warn=true;}
@@ -2508,7 +2525,7 @@ function render(){
   const showRoll=humanTurn&&(G.phase==='roll'||G.phase==='stuck');
   $('roll').hidden=!showRoll;
   $('roll').classList.toggle('far',G.mode==='two'&&G.turn===B);
-  $('roll').textContent=G.phase==='stuck'?'המשך':'זרוק קוביות';
+  $('roll').textContent=G.phase==='stuck'?gp(G.turn,'המשך','המשיכי'):gp(G.turn,'זרוק קוביות','זרקי קוביות');
   $('undo').disabled=!(G.phase==='move'&&humanTurn&&G.hist.length&&!G.busy);
   $('hint').disabled=!(G.phase==='move'&&humanTurn&&!G.busy)||!!G.hintBusy;
   $('rate').disabled=!(G.rated&&G.phase!=='setup'&&!G.busy);
@@ -2648,7 +2665,7 @@ function noMoveAtAll(){
 }
 function skipText(p,bar){
   const nm=nameOf(p),mine=!isComputer(p)&&G.mode!=='two',who=G.mode==='two'?nm:'אבא';
-  if(bar)return mine?'אתה לא נכנס':`${who} לא נכנס`;
+  if(bar)return mine?gx('אתה לא נכנס','את לא נכנסת'):`${who} לא נכנס`;
   return mine?'אין לך מהלך אפשרי':`ל${who} אין מהלך אפשרי`;
 }
 function showSkip(txt,ms){
@@ -2793,16 +2810,16 @@ function isExcellent(m){
     return Math.max(...after)>=best-1e-9;
   }catch(e){return false;}
 }
-const PRAISE=['וואו אביב, מהלך מעולה! 🌟','בדיוק מה שהייתי עושה… כל הכבוד! 👏','איזה מהלך חכם! 🧠','זאת הבחירה הכי טובה, אלוף! 🏆','יפה מאוד אביב! שיחקת כמו מקצוען! ✨','מהלך מצוין! אבא מתרשם 😮'];
+const PRAISE_F=()=>[`וואו ${PN()}, מהלך מעולה! 🌟`,'בדיוק מה שהייתי עושה… כל הכבוד! 👏','איזה מהלך חכם! 🧠',`זאת הבחירה הכי טובה, ${gx('אלוף','אלופה')}! 🏆`,`יפה מאוד ${PN()}! שיחקת כמו ${gx('מקצוען','מקצוענית')}! ✨`,'מהלך מצוין! אבא מתרשם 😮'];
 const PRAISE2=['וואו {n}, מהלך מעולה! 🌟','כל הכבוד {n}, בחירה חכמה! 👏','איזה מהלך חכם, {n}! 🧠','זה בדיוק המהלך הכי טוב, {n}! 🏆','יפה מאוד {n}! שיחקת כמו מקצוען! ✨','מהלך מצוין, {n}! 😮'];
 let lastPraise=-1,praiseTimer=0;
 function maybePraise(){
   if(G.since<2)return;
   if(Math.random()>0.6)return;                             // only "from time to time"
   if(G.phase==='over')return;
-  let i;do{i=Math.floor(Math.random()*PRAISE.length);}while(i===lastPraise&&PRAISE.length>1);
+  let i;do{i=Math.floor(Math.random()*PRAISE_F().length);}while(i===lastPraise&&PRAISE_F().length>1);
   lastPraise=i;G.since=-3;                                 // wait a few moves before the next one
-  const el=$('praise');el.textContent=G.mode==='two'?PRAISE2[i%PRAISE2.length].replace('{n}',nameOf(G.rated?G.rated.player:G.turn)):PRAISE[i];
+  const el=$('praise');el.textContent=G.mode==='two'?PRAISE2[i%PRAISE2.length].replace('{n}',nameOf(G.rated?G.rated.player:G.turn)):PRAISE_F()[i];
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
   clearTimeout(praiseTimer);praiseTimer=setTimeout(()=>el.classList.remove('show'),6700);
   if(G.mode==='vs'){setExpr(G.human,pickG(['thumbsup','proud','clap','cheer']),5000);setExpr(1-G.human,pickG(['thumbsup','clap']),3000,'כל הכבוד!');}
@@ -2827,17 +2844,17 @@ function complimentFor(winner){
   let play;
   if(!vs)play=['שניכם שיחקתם יפה.','כל הכבוד לשני השחקנים!','משחק יפה לשניכם.'];
   else if(hw){
-    play=['שיחקת חכם ובסבלנות, כל הכבוד.','כל הכבוד על המהלכים המסודרים שלך.','חשבת לפני כל מהלך, וזה ניכר.','אתה משחק ממש טוב, אביב!','שחקן מצוין, אביב!'];
+    play=['שיחקת חכם ובסבלנות, כל הכבוד.','כל הכבוד על המהלכים המסודרים שלך.','חשבת לפני כל מהלך, וזה ניכר.',`${gx('אתה משחק','את משחקת')} ממש טוב, ${PN()}!`,`${gx('שחקן מצוין','שחקנית מצוינת')}, ${PN()}!`];
     if(s.deficit>=25)play=['איזה קאמבק! היית מאחור ובסוף הפכת את המשחק.','לא ויתרת גם כשהיית מאחור, ובסוף ניצחת. כל הכבוד!','היית מאחור והמשכת להילחם, זה מה שעושה אלופים.'];
     else if(s.dbl[h]>=2)play=['יצאו לך כמה כפולים נהדרים, וידעת לנצל אותם.','הקוביות חייכו אליך עם הכפולים האלה, ושיחקת אותם יפה.'];
-    else if(s.good>=2)play=['היו לך כמה מהלכים ממש חכמים.','כמה מהלכים שלך היו כמו של מקצוען.'];
-    else if(s.hit[h]>=3)play=['אכלת כמה חיילים ברגעים הנכונים.','אכילות חכמות, אביב. ככה מנצחים!'];
+    else if(s.good>=2)play=['היו לך כמה מהלכים ממש חכמים.',`כמה מהלכים שלך היו כמו של ${gx('מקצוען','מקצוענית')}.`];
+    else if(s.hit[h]>=3)play=['אכלת כמה חיילים ברגעים הנכונים.',`אכילות חכמות, ${PN()}. ככה מנצחים!`];
     else if(s.sum[h]>s.sum[d]*1.08)play=['הקוביות היו איתך, וידעת להשתמש בהן נכון.','יצאו לך קוביות טובות, ושיחקת אותן יפה.'];
   }else{
-    play=['שיחקת יפה מאוד, אביב.','כל הכבוד על המשחק שלך, אפילו על אבא.','אתה משתפר בכל משחק.','משחק גדול של אביב, בפעם הבאה אתה לוקח אותו!','שחקן מצוין, אביב. עוד משחק?'];
+    play=[`שיחקת יפה מאוד, ${PN()}.`,'כל הכבוד על המשחק שלך, אפילו על אבא.',`${gx('אתה משתפר','את משתפרת')} בכל משחק.`,`משחק גדול של ${PN()}, בפעם הבאה ${gx('אתה לוקח','את לוקחת')} אותו!`,`${gx('שחקן מצוין','שחקנית מצוינת')}, ${PN()}. עוד משחק?`];
     if(s.sum[h]<s.sum[d]*0.95)play=['הקוביות לא היו נדיבות אליך הפעם, ועדיין שיחקת יפה.','עוד קצת מזל בקוביות והמשחק היה נגמר אחרת.'];
     else if(s.good>=2)play=['היו לך כמה מהלכים חכמים מאוד במשחק הזה.','שיחקת חכם, ותוצאה אחת לא משנה את זה.'];
-    else if(s.hit[h]>=3)play=['אכלת לאבא כמה חיילים, כל הכבוד!','אכילות יפות שלך, אביב!'];
+    else if(s.hit[h]>=3)play=['אכלת לאבא כמה חיילים, כל הכבוד!',`אכילות יפות שלך, ${PN()}!`];
   }
   return pickC(game)+' '+pickC(play);
 }
@@ -2875,14 +2892,14 @@ function kindLine(){
 }
 function celebrate(winner){
   const vs=G.mode==='vs',hw=vs&&winner===G.human,txt=complimentFor(winner),w=$('winfx');
-  if(vs)setTimeout(()=>{if(G.phase==='over')popFig('dad',hw?'clap':'cheer',hw?'כל הכבוד אביב!':'ניצחתי הפעם!',true);},700);
+  if(vs)setTimeout(()=>{if(G.phase==='over')popFig('dad',hw?'clap':'cheer',hw?`כל הכבוד ${PN()}!`:'ניצחתי הפעם!',true);},700);
   if(!w)return;
   w.classList.toggle('calm',vs&&!hw);
   const again=`<div class="row"><button class="primary" id="winAgain">משחק חדש</button><button id="winClose">סגור</button></div>`;
   if(hw||!vs){
     sfxWin();setTimeout(()=>{if(G.phase==='over')sfxWin();},800);
     startFx(5200);
-    w.innerHTML=`<div class="wincard" role="dialog" aria-live="polite"><div class="trophy">🏆</div><h2>${vs?'אביב ניצח!':nameOf(winner)+' ניצח!'}</h2>${kindLine()}<p>${txt}</p>${again}</div>`;
+    w.innerHTML=`<div class="wincard" role="dialog" aria-live="polite"><div class="trophy">🏆</div><h2>${vs?`${PN()} ${gx('ניצח','ניצחה')}!`:nameOf(winner)+' ניצח!'}</h2>${kindLine()}<p>${txt}</p>${again}</div>`;
   }else{
     w.innerHTML=`<div class="wincard calm" role="dialog" aria-live="polite"><div class="trophy">🙂</div><h2>אבא ניצח הפעם</h2>${kindLine()}<p>${txt}</p>${again}</div>`;
   }
@@ -2978,7 +2995,7 @@ function multiToggle(t){
   const cnt=base.filter(x=>x===t).length;
   const out=cnt<max?base.concat([t]):base.filter(x=>x!==t);
   G.multi=out.length?out:null;G.sel=out.length?out[0]:null;G.hint=null;
-  if(out.length>1)G.note={text:`סומנו ${out.length} חיילים. לחץ על עמודת היעד כדי להזיז אותם יחד.`,until:Date.now()+6000};
+  if(out.length>1)G.note={text:`סומנו ${out.length} חיילים. ${gp(G.turn,'לחץ','לחצי')} על עמודת היעד כדי להזיז אותם יחד.`,until:Date.now()+6000};
   render();
 }
 function planMulti(srcs,t){
@@ -3202,7 +3219,7 @@ function showSetup(needColor,needDir,cancellable,needNames){
   function draw(){
     const ready=(!needColor||pickC)&&(!needDir||pickD);
     let h=`<div class="card" role="dialog" aria-modal="true" aria-label="משחק חדש">
-      <div class="greet">${needNames?'':`<div class="av">${avatarSVG('aviv','wave')}</div>`}<h2>${needColor?'היי אביב, מתחילים!':(needNames?'משחק לשני שחקנים':'משחק חדש')}</h2></div>`;
+      <div class="greet">${needNames?'':`<div class="av">${avatarSVG('aviv','wave')}</div>`}<h2>${needColor?`היי ${PN()}, מתחילים!`:(needNames?'משחק לשני שחקנים':'משחק חדש')}</h2></div>`;
     if(needNames)h+=`<div class="row"><h3>איך קוראים לשחקנים?</h3><div class="names">
       <label class="nm"><span class="chip w"></span><input id="nmW" type="text" maxlength="14" placeholder="שם של הלבנים" value="${nm[0].replace(/"/g,'&quot;')}" autocomplete="off"></label>
       <label class="nm"><span class="chip b"></span><input id="nmB" type="text" maxlength="14" placeholder="שם של השחורים" value="${nm[1].replace(/"/g,'&quot;')}" autocomplete="off"></label></div></div>`;
@@ -3293,8 +3310,8 @@ function whyBetter(before,mine,best,p,loss){
   const add=(w,t)=>out.push({w,t});
   // a single checker matters by the chance to be hit AND by how far back it goes (a checker near the start loses little)
   if(!isNaN(a.shot)&&ra.risk-rb.risk>=2.5)
-    add(30+(ra.risk-rb.risk)*2,`<b>סיכון:</b> אחרי המהלך שלך היריב יכול לאכול ב־<b>${pct(a.shot)}</b> מההטלות שלו, ואם יאכלו תחזור עד <b>${ra.max} צעדים</b> אחורה. במומלץ ${b.shot>0.005?`${pct(b.shot)}${rb.max?`, עד ${rb.max} צעדים`:''}`:'אין מה לאכול'}.`);
-  if(b.hits>a.hits)add(55,`המומלץ <b>אוכל חייל של היריב</b>: הוא צריך להיכנס מחדש ומאבד צעדים, ואתה מתקדם במרוץ.`);
+    add(30+(ra.risk-rb.risk)*2,`<b>סיכון:</b> אחרי המהלך שלך היריב יכול לאכול ב־<b>${pct(a.shot)}</b> מההטלות שלו, ואם יאכלו ${gx('תחזור','תחזרי')} עד <b>${ra.max} צעדים</b> אחורה. במומלץ ${b.shot>0.005?`${pct(b.shot)}${rb.max?`, עד ${rb.max} צעדים`:''}`:'אין מה לאכול'}.`);
+  if(b.hits>a.hits)add(55,`המומלץ <b>אוכל חייל של היריב</b>: הוא צריך להיכנס מחדש ומאבד צעדים, ${gx('ואתה מתקדם','ואת מתקדמת')} במרוץ.`);
   if(a.hits>b.hits)add(25,`המהלך שלך אכל חייל, וזה טוב. אבל כשבודקים קדימה, המומלץ משאיר אותך במצב טוב יותר אחרי התשובה של היריב.`);
   const bm=b.made.filter(x=>!a.made.includes(x)),am=a.made.filter(x=>!b.made.includes(x));
   if(bm.length)add(38+bm.length*8,`המומלץ <b>יוצר עמודה חדשה</b> (עמודה ${pts(p,bm)}). עמודה כזאת בטוחה מאכילה וחוסמת את היריב.`);
@@ -3320,7 +3337,7 @@ function whyGood(before,mv,p){
   if(!isNaN(a.shot)){
     if(a.shot<0.005)out.push('<b>בטוח:</b> אין לך חייל שאפשר לאכול.');
     else if(a.shot<0.12)out.push(`<b>כמעט בטוח:</b> היריב יכול לאכול רק ב־${pct(a.shot)} מההטלות.`);
-    else if(r.max<=8)out.push(`נשאר חייל בודד, אבל הוא עדיין קרוב להתחלה: אם יאכלו אותו תחזור רק ${r.max} צעדים. סיכון זול כזה הוא לפעמים בדיוק הדבר הנכון.`);
+    else if(r.max<=8)out.push(`נשאר חייל בודד, אבל הוא עדיין קרוב להתחלה: אם יאכלו אותו ${gx('תחזור','תחזרי')} רק ${r.max} צעדים. סיכון זול כזה הוא לפעמים בדיוק הדבר הנכון.`);
     else out.push(`לוקח סיכון (היריב יכול לאכול ב־${pct(a.shot)} מההטלות, עד ${r.max} צעדים אחורה), אבל בבדיקה קדימה הסיכון משתלם.`);
   }
   if(a.hits>0)out.push('אוכל חייל של היריב: הוא מאבד צעדים וצריך להיכנס מחדש.');
@@ -3637,7 +3654,7 @@ function drawRating(){
   }else{
     h+=`<p class="note">זה המהלך הכי טוב שמצאתי להטלה הזאת. כל הכבוד!</p><div class="row"><h3>למה הוא טוב?</h3><ul class="why">${rateData.goodMine.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
   }
-  h+=`<p class="note">המשחק מושהה בזמן שהחלון פתוח ויתחדש כשתסגור. ההערכה היא של המחשב ולא אמת מוחלטת: כשכמה מהלכים קרובים בציון, כולם טובים.</p><div class="actions"><button class="primary" id="closeRating">סגור והמשך</button></div></div>`;
+  h+=`<p class="note">המשחק מושהה בזמן שהחלון פתוח ויתחדש ${gx('כשתסגור','כשתסגרי')}. ההערכה היא של המחשב ולא אמת מוחלטת: כשכמה מהלכים קרובים בציון, כולם טובים.</p><div class="actions"><button class="primary" id="closeRating">סגור והמשך</button></div></div>`;
   $('rating').innerHTML=h;
 }
 $('rating').addEventListener('click',e=>{
@@ -3710,8 +3727,24 @@ const SETTING_ROWS=[
   {key:'speed',title:'הטלת קוביות',opts:[['fast','מהירה'],['normal','רגילה'],['slow','איטית'],['varied','משתנה, כמו במציאות']]},
   {key:'sound',title:'צליל',opts:[[true,'עם צליל'],[false,'בלי צליל']]}
 ];
+// who plays on this device (in a game against Dad): name, boy or girl, character and kit. Kept on this device only.
+const PKITS=[['argc','ארגנטינה – קפטן'],['arg','ארגנטינה'],['arga','ארגנטינה – חוץ'],['tee','חולצה רגילה']];
+function playerRows(){
+  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  let h=`<div class="row who"><h3>מי משחק במכשיר הזה</h3><p class="note">השם, הפנייה והדמות במשחק נגד אבא. נשמר רק במכשיר הזה.</p>
+    <label class="pname">שם <input id="pname" type="text" maxlength="14" value="${esc(PN())}" autocomplete="off"></label>
+    <div class="seg"><button data-k="pg" data-v="m" class="${S.pg!=='f'?'sel':''}">בן</button><button data-k="pg" data-v="f" class="${S.pg==='f'?'sel':''}">בת</button></div>
+    <div class="seg looks">`;
+  for(const k of ['side','long','bun']){
+    CHARS['_'+k]={name:PN(),kit:KITS[S.pkit]?S.pkit:'argc',look:PLAYER_LOOKS[k]};
+    h+=`<button data-k="plook" data-v="${k}" class="look ${S.plook===k?'sel':''}" aria-label="${k==='side'?'שיער קצר':k==='long'?'שיער ארוך':'קוקו'}">${figFace('_'+k,'happy')}</button>`;
+  }
+  h+=`</div><div class="seg">`;
+  for(const [k,l] of PKITS)h+=`<button data-k="pkit" data-v="${k}" class="${S.pkit===k?'sel':''}">${l}</button>`;
+  return h+`</div></div>`;
+}
 function drawSettings(){
-  let h='<div class="card" role="dialog" aria-modal="true" aria-label="הגדרות"><h2>הגדרות</h2>';
+  let h='<div class="card" role="dialog" aria-modal="true" aria-label="הגדרות"><h2>הגדרות</h2>'+playerRows();
   for(const r of SETTING_ROWS){
     h+=`<div class="row"><h3>${r.title}</h3><div class="seg">`;
     for(const [v,l] of r.opts)h+=`<button data-k="${r.key}" data-v="${v}" class="${S[r.key]===v?'sel':''}">${l}</button>`;
@@ -3733,10 +3766,15 @@ $('settings').addEventListener('click',e=>{
   if(k==='view'&&v==='3d'&&r3&&r3.ok){fit3D();}
   if(k==='hints')G.peek=null;
   if(k==='dir'||k==='theme'||k==='view'||k==='hints'){if(!G.busy)render();}
+  if(k==='pg'||k==='plook'||k==='pkit'){applyPlayer();if(!G.busy)render();}
   drawSettings();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('settings').hidden=true;if(!$('rating').hidden)closeRating();}});
 $('settingsBtn').addEventListener('click',()=>{drawSettings();$('settings').hidden=false;});
+$('settings').addEventListener('input',e=>{
+  if(e.target.id!=='pname')return;
+  S.pname=e.target.value.trim()||'אביב';saveS();applyPlayer();if(!G.busy)render();
+});
 
 // ===== wiring =====
 document.addEventListener('pointerdown',()=>{ensureAudio();});
