@@ -12,7 +12,7 @@ assert CDN in s
 if target == 'pages':
     s = s.replace(CDN, '<script src="vendor/three.min.js"></script>')
     head = ('<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#7a4e2a">'
-            '<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">'
+            '<link rel="icon" href="icons/app-192.png"><link rel="apple-touch-icon" href="icons/app-apple-180.png">'
             '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">')
     s = s.replace('</title>', '</title>' + head, 1)
     import hashlib, json
